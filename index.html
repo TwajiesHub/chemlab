@@ -1,1 +1,127 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atomica Lab — Matter, made tangible</title><link rel="stylesheet" href="style.css"></head><body><header><a class="brand" href="./">◉ ATOMICA<span> / LAB</span></a><div class="top">CHEMISTRY / FIELD NOTES 001 <span>SS1–SS3</span></div></header><main><section class="intro"><div><div class="kicker">01 / THE ATOMIC WORLD</div><h1>Meet the building blocks<br>of <i>everything.</i></h1><p>Explore the periodic table, then construct matter one particle at a time.</p></div><div class="counter"><strong>118</strong><span>ELEMENTS TO DISCOVER</span></div></section><section class="table-area"><div class="section-title"><h2>Periodic atlas</h2><input id="search" placeholder="Find an element…" aria-label="Search elements" type="search"></div><div id="legend"></div><div class="scroll"><div id="table" aria-label="Periodic table"></div></div><p id="selection-note" class="muted" aria-live="polite">Select any element. The first 20 have playable atomic models.</p></section><section class="lab" id="lab"><div class="stage"><div class="stage-header"><div><div class="kicker">LIVE / ATOMIC MODEL</div><h2 id="element-name">Carbon</h2></div><button id="pause" class="ghost">Pause</button></div><canvas id="scene" aria-label="Rotatable schematic three-dimensional atom"></canvas><div class="stage-footer"><span>DRAG TO ROTATE · SCROLL TO ZOOM</span><button id="reset-view" class="ghost">Reset view</button></div><p class="model-note">Schematic shell model, not actual particle paths or scale.</p></div><aside class="controls"><div class="kicker">02 / PARTICLE WORKBENCH</div><h2>Build an atom</h2><p id="formula" aria-live="polite"></p><div id="particles"></div><div class="stats" id="stats"></div><button id="neutral" class="ghost wide">Reset to neutral isotope</button><div class="mission"><div class="kicker" id="progress"></div><h3 id="mission-title"></h3><p id="hint"></p><button id="check" class="primary">Check construction</button><button id="next" hidden class="ghost wide">Next mission →</button><p id="feedback" role="status"></p></div></aside></section></main><footer>ATOMICA LAB / PROTOTYPE 0.1 <span>Model · Manipulate · Understand</span></footer><script type="module" src="src/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the periodic table and build atoms, isotopes, and ions in an interactive chemistry lab.">
+  <title>Atomica Lab — Periodic atlas and atom builder</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">◉ Atomica <span>/ Lab</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#atlas">Atlas</a>
+      <a href="#lab">Atom builder</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Explore the elements.<br><em>Build an atom.</em></h1>
+        <p>Search the periodic table, then see how protons, neutrons, and electrons shape matter.</p>
+      </div>
+      <div class="counter" aria-hidden="true"><strong>118</strong><span>elements</span></div>
+    </section>
+
+    <section class="atlas" id="atlas" aria-labelledby="atlas-title">
+      <div class="section-header">
+        <h2 id="atlas-title">Periodic atlas</h2>
+        <div class="atlas-tools">
+          <input id="search" type="search" aria-label="Search elements" placeholder="Search elements" autocomplete="off">
+          <div class="view-switch" role="group" aria-label="Atlas view">
+            <button type="button" id="table-view" aria-pressed="true">Table</button>
+            <button type="button" id="list-view" aria-pressed="false">List</button>
+          </div>
+        </div>
+      </div>
+      <div id="legend" class="legend"></div>
+      <p id="result-count" class="result-count" role="status" hidden></p>
+      <div class="table-scroll" id="table-scroll">
+        <div id="table" role="group" aria-label="Periodic table"></div>
+      </div>
+      <div id="element-list" class="element-list" role="group" aria-label="Element list" hidden></div>
+      <p id="no-results" class="empty" hidden>Try another name, symbol, or atomic number.</p>
+
+      <aside class="element-card" aria-labelledby="element-card-name">
+        <span id="element-symbol" class="element-symbol" aria-hidden="true"></span>
+        <div class="element-info" aria-live="polite">
+          <h3 id="element-card-name"></h3>
+          <p id="element-facts"></p>
+          <p id="element-availability"></p>
+        </div>
+        <button class="button" id="open-model" type="button">Open atom model</button>
+      </aside>
+    </section>
+
+    <section class="lab" id="lab" aria-labelledby="lab-title">
+      <div class="section-header">
+        <h2 id="lab-title" tabindex="-1">Atom builder</h2>
+        <p>Interactive models for elements 1–20</p>
+      </div>
+      <div class="lab-layout">
+        <div class="stage">
+          <div class="stage-header">
+            <div>
+              <h3 id="element-name">Carbon</h3>
+              <p id="formula" aria-live="polite"></p>
+            </div>
+            <button id="pause" class="button" type="button">Pause motion</button>
+          </div>
+          <canvas id="scene" tabindex="0" aria-label="Rotatable atom model" aria-describedby="scene-help">Use the particle counts and shell populations below to read the model.</canvas>
+          <div class="stage-tools">
+            <p id="scene-help">Drag or use arrow keys to rotate. Use + and − to zoom.</p>
+            <div class="view-controls" role="group" aria-label="Model view">
+              <button id="zoom-out" class="button" type="button" aria-label="Zoom out">−</button>
+              <button id="zoom-in" class="button" type="button" aria-label="Zoom in">+</button>
+              <button id="reset-view" class="button" type="button">Reset view</button>
+            </div>
+          </div>
+          <p class="model-note">Simplified 2/8/8/2 shell model. Paths, sizes, and distances are illustrative.</p>
+        </div>
+
+        <div class="controls">
+          <h3 id="particles-title" tabindex="-1">Particles</h3>
+          <div id="particles"></div>
+          <p id="particle-effect" class="particle-effect" aria-live="polite">Protons set the element, neutrons set the isotope, and electrons affect charge.</p>
+          <dl class="stats" id="stats">
+            <div><dt>Atomic number</dt><dd id="atomic-number"></dd></div>
+            <div><dt>Mass number</dt><dd id="mass-number"></dd></div>
+            <div><dt>Net charge</dt><dd id="net-charge"></dd></div>
+            <div><dt>Shell populations</dt><dd id="shell-populations"></dd></div>
+          </dl>
+          <button id="neutral" class="button" type="button">Reset to neutral isotope</button>
+          <a class="mission-link" href="#mission-title">Go to guided mission ↓</a>
+        </div>
+      </div>
+
+      <section class="mission" aria-labelledby="mission-title">
+        <div class="mission-guide">
+          <h3>Guided missions</h3>
+          <p id="progress"></p>
+          <ol id="mission-list"></ol>
+          <details>
+            <summary>Worked example</summary>
+            <p>Neutral oxygen-16 has 8 protons, 8 neutrons, and 8 electrons. Add two neutrons and the mass number becomes 18. The element stays oxygen and the charge stays zero.</p>
+          </details>
+        </div>
+        <div class="mission-task">
+          <h3 id="mission-title" tabindex="-1"></h3>
+          <p id="hint"></p>
+          <div class="mission-actions">
+            <button id="load-start" class="button" type="button">Load starting atom</button>
+            <button id="check" class="button primary" type="button">Check construction</button>
+            <button id="next" class="button" type="button" hidden>Next mission →</button>
+          </div>
+          <div id="feedback" role="status"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">Atomica Lab <a href="https://github.com/TwajiesHub/chemlab">Project source</a></footer>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
